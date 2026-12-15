@@ -1,0 +1,31 @@
+name: Magpie
+version: "1.0.0"
+slug: magpie
+description: "本地 AI 网关 + MCP 集中管理：把订阅/API key 统一成 OpenAI/Anthropic/Gemini 兼容网关，并集中管理 MCP servers（Library / MCP hub）。核心二进制自动下载到 /data 并自更新。"
+url: https://github.com/Chriser001/ha-addon-magpie
+arch:
+  - aarch64
+  - amd64
+init: false
+startup: application
+boot: auto
+ports:
+  3425/tcp: 3425
+  3430/tcp: 3430
+ports_description:
+  3425/tcp: "Magpie 网关（OpenAI/Anthropic/Gemini 兼容 API + MCP hub）"
+  3430/tcp: "Magpie Web UI（用日志里的 ?k= 链接打开）"
+options:
+  update_channel: stable
+  auto_download: true
+  auto_restart: false
+  gateway_key: ""
+  web_key: ""
+  public_url: ""
+schema:
+  update_channel: list(stable|daily|every)
+  auto_download: bool
+  auto_restart: bool
+  gateway_key: password?
+  web_key: password?
+  public_url: str?

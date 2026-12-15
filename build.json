@@ -1,0 +1,5 @@
+{
+  "buildargs": {
+    "APT_MIRROR": "mirrors.ustc.edu.cn"
+  }
+}
