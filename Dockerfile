@@ -15,10 +15,7 @@ LABEL org.opencontainers.image.title="Magpie" \
       org.opencontainers.image.source="https://github.com/Chriser001/ha-addon-magpie" \
       org.opencontainers.image.licenses="MIT"
 
-ARG APT_MIRROR=""
-RUN if [ -n "$APT_MIRROR" ]; then \
-        sed -i "s|deb.debian.org|${APT_MIRROR}|g" /etc/apt/sources.list.d/debian.sources; \
-    fi \
+RUN true \
     && apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl bash zstd \
     && rm -rf /var/lib/apt/lists/*
