@@ -23,6 +23,7 @@ AUTO_RESTART="${MAGPIE_AUTO_RESTART:-false}"
 GATEWAY_KEY="${MAGPIE_GATEWAY_KEY:-}"
 WEB_KEY="${MAGPIE_WEB_KEY:-}"
 PUBLIC_URL="${MAGPIE_PUBLIC_URL:-}"
+GIT_MIRROR="${MAGPIE_GIT_MIRROR:-}"
 
 if [ -f "$OPTIONS" ]; then
   while IFS=$'\t' read -r k v; do
@@ -33,6 +34,7 @@ if [ -f "$OPTIONS" ]; then
       GATEWAY_KEY) GATEWAY_KEY="$v" ;;
       WEB_KEY) WEB_KEY="$v" ;;
       PUBLIC_URL) PUBLIC_URL="$v" ;;
+      GIT_MIRROR) GIT_MIRROR="$v" ;;
     esac
   done < <(node -e '
 const fs = require("fs");
@@ -45,6 +47,7 @@ emit("AUTO_RESTART", o.auto_restart === true ? "true" : "false");
 emit("GATEWAY_KEY", o.gateway_key || "");
 emit("WEB_KEY", o.web_key || "");
 emit("PUBLIC_URL", o.public_url || "");
+emit("GIT_MIRROR", o.git_mirror || "");
 ' "$OPTIONS")
 fi
 
@@ -163,6 +166,26 @@ fi
 if [ -n "$PUBLIC_URL" ]; then
   export MAGPIE_PUBLIC_URL="$PUBLIC_URL"
 fi
+
+# Optional GitHub mirror for git-sourced plugins/skills: rewrites
+# https://github.com/... to <mirror>https://github.com/... system-wide (git
+# insteadOf). Empty removes any earlier rewrite.
+configure_git_mirror() {
+  local mirror="$1" line prefix
+  while IFS= read -r line; do
+    [ -z "$line" ] && continue
+    prefix="${line%% *}"
+    prefix="${prefix#url.}"
+    prefix="${prefix%.insteadof}"
+    git config --system --remove-section "url.${prefix}" >/dev/null 2>&1 || true
+  done < <(git config --system --get-regexp '^url\..*\.insteadof$' 2>/dev/null || true)
+  if [ -n "$mirror" ]; then
+    case "$mirror" in */) ;; *) mirror="$mirror/" ;; esac
+    git config --system --add "url.${mirror}.insteadOf" "https://github.com/"
+    echo "[wrapper] git mirror: ${mirror} (insteadOf https://github.com/)" >&2
+  fi
+}
+configure_git_mirror "$GIT_MIRROR"
 
 CUR_VER="$("$BIN" --version 2>/dev/null | awk '{print $2}' || true)"
 echo "[wrapper] starting magpie ${CUR_VER:-unknown} | channel=$CHANNEL auto_download=$AUTO_DOWNLOAD auto_restart=$AUTO_RESTART" >&2

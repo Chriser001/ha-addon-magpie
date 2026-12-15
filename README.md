@@ -17,6 +17,7 @@
 | `gateway_key` | 空 = 自动生成 | 局域网客户端调用 3425 的 API key（`Authorization: Bearer <key>`）。留空时首次启动生成随机 key 并保存在 `/data/gateway_key.txt`、写入日志；填写后每次启动都会确保名为 `HA clients` 的网关密钥等于该值（改了会自动 rotate）。 |
 | `web_key` | 空 = 自动生成 | Web UI 的访问 key（`http://<host>:3430/?k=<web_key>`）。留空时生成并保存在 `/data/web_key.txt`；固定后浏览器登录可保持 400 天。 |
 | `public_url` | 空 | 可选，对应 `MAGPIE_PUBLIC_URL`：告诉 magpie 其他机器访问它时用的外部地址，如 `http://192.168.0.155:3425`（网关端口）。留空则 magpie 用容器自己的地址（日志里那种 172.x，对局域网客户端不准，但只影响它打印出来的连接示例/链接）。 |
+| `git_mirror` | 空 | 可选，GitHub 镜像前缀，如 `https://gh.gitwarp.top/https://github.com/`。设置后写入 git 系统配置 `url.<mirror>.insteadOf = https://github.com/`，让 git 来源的插件/技能（magpie 调用 `git`）走镜像；留空则清除该改写。本机容器直连 github.com 超时时使用。 |
 
 启动后看 add-on 日志最前面的几行即可拿到网关 key 和 Web UI 链接：
 
