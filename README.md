@@ -18,6 +18,7 @@
 | `web_key` | 空 = 自动生成 | Web UI 的访问 key（`http://<host>:3430/?k=<web_key>`）。留空时生成并保存在 `/data/web_key.txt`；固定后浏览器登录可保持 400 天。 |
 | `public_url` | 空 | 可选，对应 `MAGPIE_PUBLIC_URL`：告诉 magpie 其他机器访问它时用的外部地址，如 `http://192.168.0.155:3425`（网关端口）。留空则 magpie 用容器自己的地址（日志里那种 172.x，对局域网客户端不准，但只影响它打印出来的连接示例/链接）。 |
 | `git_mirror` | 空 | 可选，GitHub 镜像前缀，如 `https://gh.gitwarp.top/https://github.com/`。设置后写入 git 系统配置 `url.<mirror>.insteadOf = https://github.com/`，让 git 来源的插件/技能（magpie 调用 `git`）走镜像；留空则清除该改写。本机容器直连 github.com 超时时使用。 |
+| `no_accounts` | `false` | 关闭订阅帐号发现/读取（导出 `MAGPIE_NO_ACCOUNTS=1`，只影响本次运行）。默认 `false`：保持开启，插件和配额读取订阅 plan 正常工作。 |
 
 启动后看 add-on 日志最前面的几行即可拿到网关 key 和 Web UI 链接：
 
@@ -60,7 +61,7 @@
 
 ## 说明与注意
 
-- **遥测默认关**：镜像里设了 `DO_NOT_TRACK=1`；同时 `MAGPIE_NO_ACCOUNTS=1`（不读取宿主里 agent 的订阅登录；反正容器里也没有）。要改可在 Web UI 里调整（或改 Dockerfile）。
+- **遥测默认关**：镜像里设了 `DO_NOT_TRACK=1`。订阅帐号发现默认开启（`no_accounts: false`，对应 `MAGPIE_NO_ACCOUNTS` 不设置）——插件和配额读取订阅 plan 需要它；要关闭可在选项里打开 `no_accounts`。
 - **Library 的运行环境**：镜像带 node 24（npm/npx）+ uv/uvx + python3 shim（Python 3.14 由 uv 首次使用时下载到 `/data`），与官方镜像一致，Library 里基于 npx / uvx 的 MCP server 可直接启动。
 - **git**：镜像带 Debian 的 `git`（apt `--no-install-recommends`，约 +52MB）——magpie 安装 git 仓库形式的插件/技能时会直接调用 `git` 命令（BusyBox 没有 git applet，替代不了）。纯 npx/npm 插件不需要它，但装上后 `git` 来源的插件/技能可用。
 - **网络**：首次拉二进制和以后自更新都走 `usemagpie.ai`（国内比 GitHub 快很多，失败时官方会自动回退 GitHub），无需代理。

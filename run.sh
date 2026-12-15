@@ -24,6 +24,7 @@ GATEWAY_KEY="${MAGPIE_GATEWAY_KEY:-}"
 WEB_KEY="${MAGPIE_WEB_KEY:-}"
 PUBLIC_URL="${MAGPIE_PUBLIC_URL:-}"
 GIT_MIRROR="${MAGPIE_GIT_MIRROR:-}"
+NO_ACCOUNTS="${MAGPIE_NO_ACCOUNTS:-false}"
 
 if [ -f "$OPTIONS" ]; then
   while IFS=$'\t' read -r k v; do
@@ -35,6 +36,7 @@ if [ -f "$OPTIONS" ]; then
       WEB_KEY) WEB_KEY="$v" ;;
       PUBLIC_URL) PUBLIC_URL="$v" ;;
       GIT_MIRROR) GIT_MIRROR="$v" ;;
+      NO_ACCOUNTS) NO_ACCOUNTS="$v" ;;
     esac
   done < <(node -e '
 const fs = require("fs");
@@ -48,6 +50,7 @@ emit("GATEWAY_KEY", o.gateway_key || "");
 emit("WEB_KEY", o.web_key || "");
 emit("PUBLIC_URL", o.public_url || "");
 emit("GIT_MIRROR", o.git_mirror || "");
+emit("NO_ACCOUNTS", o.no_accounts === true ? "true" : "false");
 ' "$OPTIONS")
 fi
 
@@ -187,8 +190,17 @@ configure_git_mirror() {
 }
 configure_git_mirror "$GIT_MIRROR"
 
+if [ -n "$NO_ACCOUNTS" ] && [ "$NO_ACCOUNTS" != "false" ]; then
+  case "$NO_ACCOUNTS" in
+    false|no|off|0) unset MAGPIE_NO_ACCOUNTS || true ;;
+    *) export MAGPIE_NO_ACCOUNTS=1 ;;
+  esac
+else
+  unset MAGPIE_NO_ACCOUNTS || true
+fi
+
 CUR_VER="$("$BIN" --version 2>/dev/null | awk '{print $2}' || true)"
-echo "[wrapper] starting magpie ${CUR_VER:-unknown} | channel=$CHANNEL auto_download=$AUTO_DOWNLOAD auto_restart=$AUTO_RESTART" >&2
+echo "[wrapper] starting magpie ${CUR_VER:-unknown} | channel=$CHANNEL auto_download=$AUTO_DOWNLOAD auto_restart=$AUTO_RESTART no_accounts=$NO_ACCOUNTS" >&2
 echo "[wrapper] gateway (OpenAI/Anthropic/Gemini API + MCP hub): http://<host-ip>:3425  key: $GATEWAY_KEY" >&2
 echo "[wrapper] web UI: http://<host-ip>:3430/?k=$WEB_KEY" >&2
 exec "$BIN" serve --web="${MAGPIE_WEB_ADDR:-0.0.0.0:3430}"
