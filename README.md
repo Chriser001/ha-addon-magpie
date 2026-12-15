@@ -61,6 +61,7 @@
 
 - **遥测默认关**：镜像里设了 `DO_NOT_TRACK=1`；同时 `MAGPIE_NO_ACCOUNTS=1`（不读取宿主里 agent 的订阅登录；反正容器里也没有）。要改可在 Web UI 里调整（或改 Dockerfile）。
 - **Library 的运行环境**：镜像带 node 24（npm/npx）+ uv/uvx + python3 shim（Python 3.14 由 uv 首次使用时下载到 `/data`），与官方镜像一致，Library 里基于 npx / uvx 的 MCP server 可直接启动。
+- **git**：镜像带 Debian 的 `git`（apt `--no-install-recommends`，约 +52MB）——magpie 安装 git 仓库形式的插件/技能时会直接调用 `git` 命令（BusyBox 没有 git applet，替代不了）。纯 npx/npm 插件不需要它，但装上后 `git` 来源的插件/技能可用。
 - **网络**：首次拉二进制和以后自更新都走 `usemagpie.ai`（国内比 GitHub 快很多，失败时官方会自动回退 GitHub），无需代理。
 - **更新渠道延迟**：`stable` 是「每周取 3 天前的最新版」，可能比最新版落后数天；`daily` 是前一天的最后版本；`every` 是每次发版（上游发版非常频繁，可能一天多次）。
 - **安全**：add-on 端口发布在局域网，任何拿到 gateway key 的客户端都能用网关；请自行决定是否暴露到公网（建议只在内网/VPN/Tailscale 使用）。

@@ -17,7 +17,7 @@ LABEL org.opencontainers.image.title="Magpie" \
 
 RUN true \
     && apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates curl bash zstd \
+    && apt-get install -y --no-install-recommends ca-certificates curl bash zstd git \
     && rm -rf /var/lib/apt/lists/*
 
 # Same runtimes as the upstream magpie image.

@@ -1,5 +1,5 @@
 name: Magpie
-version: "1.0.0"
+version: "1.0.1"
 slug: magpie
 description: "本地 AI 网关 + MCP 集中管理：把订阅/API key 统一成 OpenAI/Anthropic/Gemini 兼容网关，并集中管理 MCP servers（Library / MCP hub）。核心二进制自动下载到 /data 并自更新。"
 url: https://github.com/Chriser001/ha-addon-magpie
